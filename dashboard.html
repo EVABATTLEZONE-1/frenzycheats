@@ -3,66 +3,203 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MAXX VAULT - Secure Dashboard</title>
+    <title>MAXX VAULT - Executive Client Storefront</title>
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-        body { background-color: #050203; color: #f5e6e8; min-height: 100vh; padding: 30px 20px; position: relative; overflow-x: hidden; }
+        body { background-color: #050203; color: #f5e6e8; min-height: 100vh; padding: 20px; position: relative; overflow-x: hidden; }
         #bgCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; }
-        .wrapper { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; width: 100%; }
-        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 183, 197, 0.1); padding-bottom: 15px; margin-bottom: 30px; }
-        h1 { color: #ffb7c5; font-weight: 700; text-shadow: 0 0 15px rgba(255, 183, 197, 0.4); }
-        .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; width: 100%; }
-        .catalog-card { background: rgba(18, 10, 12, 0.85); border: 1px solid #332123; border-radius: 16px; padding: 20px; backdrop-filter: blur(10px); transition: 0.3s ease; }
-        .catalog-card:hover { transform: translateY(-5px); border-color: #ffb7c5; box-shadow: 0 10px 30px rgba(255,183,197,0.1); }
-        .media-container { width: 100%; height: 180px; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 15px; border: 1px solid #221214; }
-        .media-container img, .media-container video { width: 100%; height: 100%; object-fit: cover; }
-        .item-title { font-size: 18px; font-weight: bold; color: #fff; margin-bottom: 10px; }
-        .details-list { font-size: 13px; color: #a69093; margin-bottom: 15px; line-height: 1.6; }
-        .details-list strong { color: #ffb7c5; }
-        .buy-btn { width: 100%; padding: 12px; background: linear-gradient(135deg, #ffd700, #b8860b); border: none; color: #000; font-weight: bold; border-radius: 8px; cursor: pointer; text-transform: uppercase; transition: 0.3s; }
-        .buy-btn:hover { box-shadow: 0 0 15px #ffd700; }
         
-        /* Premium Floating Modal */
-        .modal { display: none; position: fixed; top:0; left:0; width:100vw; height:100vh; background: rgba(5,2,3,0.9); z-index:99999; justify-content:center; align-items:center; backdrop-filter: blur(8px); }
-        .modal-content { background: #120a0c; border: 1px solid #ffb7c533; border-radius: 16px; padding: 30px; width: 90%; max-width: 460px; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
-        .modal-content input { width: 100%; padding: 12px; background: #050203; border: 1px solid #332123; color:#fff; border-radius: 8px; margin-bottom: 15px; outline: none; }
-        .modal-content input:focus { border-color: #ffb7c5; }
+        .wrapper { position: relative; z-index: 2; max-width: 1400px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 25px; }
+        
+        /* Glassmorphic Cyber Header */
+        header { display: flex; justify-content: space-between; align-items: center; background: rgba(18, 10, 12, 0.75); border: 1px solid rgba(255, 183, 197, 0.1); padding: 15px 30px; border-radius: 20px; backdrop-filter: blur(15px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .logo-section h1 { color: #ffb7c5; font-size: 24px; font-weight: 800; letter-spacing: 1.5px; text-shadow: 0 0 15px rgba(255, 183, 197, 0.3); }
+        .logo-section p { font-size: 11px; color: #887073; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+        
+        /* Master Command Control Split View Layout */
+        .layout-grid { display: grid; grid-template-columns: 320px 1fr; gap: 25px; width: 100%; }
+        
+        /* Left Panel: User Profile & Quick Connections Terminal */
+        .sidebar-panel { display: flex; flex-direction: column; gap: 20px; }
+        
+        .profile-card { background: rgba(18, 10, 12, 0.85); border: 1px solid rgba(255, 183, 197, 0.15); border-radius: 20px; padding: 25px; text-align: center; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
+        .profile-card::before { content: ''; position: absolute; top:-50%; left:-50%; width:200%; height:200%; background: radial-gradient(circle, rgba(255,183,197,0.05) 0%, transparent 70%); pointer-events: none; }
+        .avatar-container { position: relative; width: 90px; height: 90px; margin: 0 auto 15px; }
+        .avatar-container img { width: 100%; height: 100%; border-radius: 50%; border: 3px solid #ffb7c5; padding: 4px; object-fit: cover; box-shadow: 0 0 20px rgba(255,183,197,0.3); }
+        .status-pulse { position: absolute; bottom: 5px; right: 5px; width: 14px; height: 14px; background: #00ff00; border-radius: 50%; border: 2px solid #120a0c; box-shadow: 0 0 10px #00ff00; }
+        .profile-name { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+        .profile-email { font-size: 12px; color: #887073; margin-bottom: 20px; word-break: break-all; }
+        
+        /* Purchase Vault Ledger Statistics Vector Array */
+        .stats-ledger { border-top: 1px dashed rgba(255,183,197,0.1); padding-top: 20px; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+        .ledger-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+        .ledger-label { color: #a69093; }
+        .ledger-val { font-weight: bold; color: #fff; background: rgba(255,255,255,0.05); padding: 3px 10px; border-radius: 20px; font-size: 12px; border: 1px solid rgba(255,255,255,0.02); }
+        .ledger-val.highlight { color: #ffd700; border-color: rgba(216, 161, 11, 0.3); background: rgba(216, 161, 11, 0.05); text-shadow: 0 0 8px rgba(216,161,11,0.3); }
+        
+        /* Direct Contact Node Interface */
+        .contact-panel { background: rgba(18, 10, 12, 0.85); border: 1px solid rgba(255, 183, 197, 0.15); border-radius: 20px; padding: 25px; backdrop-filter: blur(10px); }
+        .panel-title { font-size: 14px; font-weight: 700; color: #ffb7c5; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .contact-buttons-stack { display: flex; flex-direction: column; gap: 12px; }
+        .contact-action-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; text-transform: uppercase; letter-spacing: 0.5px; transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .contact-action-btn.tg-btn { background: linear-gradient(135deg, #0088cc 0%, #006699 100%); color: #fff; box-shadow: 0 4px 15px rgba(0, 136, 204, 0.3); }
+        .contact-action-btn.tg-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px #0088cc; }
+        .contact-action-btn.wp-btn { background: linear-gradient(135deg, #25d366 0%, #1ebd58 100%); color: #fff; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3); }
+        .contact-action-btn.wp-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px #25d366; }
+        
+        /* Right Panel: Showcase Stock Matrix Catalog Dynamic Array Grid */
+        .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 20px; align-content: start; }
+        .catalog-card { background: rgba(18, 10, 12, 0.85); border: 1px solid #332123; border-radius: 20px; padding: 20px; backdrop-filter: blur(10px); transition: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); display: flex; flex-direction: column; position: relative; }
+        .catalog-card:hover { transform: translateY(-5px); border-color: #ffb7c5; box-shadow: 0 15px 35px rgba(255,183,197,0.15); }
+        
+        .media-container { width: 100%; height: 190px; background: #000; border-radius: 14px; overflow: hidden; margin-bottom: 15px; border: 1px solid #221214; position: relative; }
+        .media-container img, .media-container video { width: 100%; height: 100%; object-fit: cover; }
+        .item-badge { position: absolute; top: 12px; left: 12px; background: rgba(5,2,3,0.8); border: 1px solid #ffd700; color: #ffd700; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 20px; backdrop-filter: blur(5px); text-transform: uppercase; }
+        
+        .item-title { font-size: 19px; font-weight: 700; color: #fff; margin-bottom: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; font-size: 12px; color: #a69093; margin-bottom: 20px; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.02); }
+        .detail-item strong { color: #f5e6e8; font-weight: 600; }
+        
+        .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 10px; border-top: 1px dashed rgba(255,183,197,0.08); }
+        .price-tag { display: flex; flex-direction: column; }
+        .price-label { font-size: 10px; color: #887073; text-transform: uppercase; }
+        .price-val { font-size: 20px; font-weight: 800; color: #ffd700; text-shadow: 0 0 10px rgba(216,161,11,0.2); }
+        
+        .buy-btn { padding: 12px 20px; background: linear-gradient(135deg, #ffd700 0%, #b8860b 100%); border: none; color: #000; font-weight: bold; border-radius: 12px; cursor: pointer; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; transition: 0.3s; display: flex; align-items: center; gap: 6px; }
+        .buy-btn:hover { box-shadow: 0 0 20px #ffd700; transform: scale(1.03); }
+        
+        /* Modal Window Layout Config Node */
+        .modal { display: none; position: fixed; top:0; left:0; width:100vw; height:100vh; background: rgba(5,2,3,0.92); z-index:99999; justify-content:center; align-items:center; backdrop-filter: blur(10px); }
+        .modal-content { background: #120a0c; border: 1px solid rgba(255, 183, 197, 0.2); border-radius: 24px; padding: 35px; width: 90%; max-width: 480px; box-shadow: 0 25px 60px rgba(0,0,0,0.9); transform: translateY(20px); transition: 0.4s ease; }
+        .modal-content h3 { color: #ffb7c5; font-size: 20px; margin-bottom: 8px; text-shadow: 0 0 15px rgba(255,183,197,0.3); }
+        .modal-input-group { margin-bottom: 16px; position: relative; }
+        .modal-input-group label { display: block; font-size: 11px; color: #887073; text-transform: uppercase; margin-bottom: 6px; font-weight: bold; letter-spacing: 0.5px; }
+        .modal-input-group input { width: 100%; padding: 14px; background: #050203; border: 1px solid #332123; color:#fff; border-radius: 10px; outline: none; font-size: 14px; transition: 0.3s; }
+        .modal-input-group input:focus { border-color: #ffb7c5; box-shadow: 0 0 15px rgba(255,183,197,0.2); }
+        
+        @media(max-width: 992px) {
+            .layout-grid { grid-template-columns: 1fr; }
+            header { flex-direction: column; gap: 15px; text-align: center; }
+        }
     </style>
 </head>
 <body>
+    <!-- Live Interactive Quantum Trajectory Particle Background Matrix -->
     <canvas id="bgCanvas"></canvas>
+    
     <div class="wrapper">
+        <!-- Dashboard Navigation Interface Bar -->
         <header>
-            <h1 id="clientHeader">MAXX VAULT</h1>
-            <span id="userTag" style="color: #ffb7c5; font-size: 14px; font-weight: bold;">SYNC STABLE</span>
+            <div class="logo-section">
+                <h1>MAXX SECURE SYSTEMS</h1>
+                <p>Dynamic Multi-Node Core Inventory Center</p>
+            </div>
+            <div style="font-size: 12px; color: #ffb7c5; font-weight: bold; background: rgba(255,183,197,0.05); padding: 8px 18px; border-radius: 30px; border: 1px solid rgba(255,183,197,0.15); display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid provinces fa-shield-halved"></i> SECURE MATRIX LINK ESTABLISHED
+            </div>
         </header>
-        <div class="catalog-grid" id="catalogDisplay"></div>
-    </div>
-
-    <!-- Purchase Vault Gateway Modal -->
-    <div class="modal" id="checkoutModal">
-        <div class="modal-content">
-            <h3 style="color: #ffb7c5; margin-bottom: 15px;" id="modalAssetTitle">Secure Asset Escrow</h3>
-            <p style="font-size: 13px; color: #a69093; margin-bottom: 20px;">Pay via secure UPI QR and fill the trace vectors routing info below:</p>
-            <input type="text" id="payUtr" placeholder="Enter Transaction UTR Ref Number" required>
-            <input type="text" id="payWhatsapp" placeholder="WhatsApp Contact Matrix Number" required>
-            <input type="text" id="payTelegram" placeholder="Telegram Alias Handle ID" required>
-            <button class="buy-btn" id="confirmOrderBtn">Deploy Payment Matrix Order</button>
-            <button class="buy-btn" style="background: transparent; border: 1px solid #ff3b30; color: #ff3b30; margin-top: 10px;" onclick="closeSecureCheckout()">Abort Gate</button>
+        
+        <div class="layout-grid">
+            <!-- Left Side Element Panel Space Frame Node -->
+            <div class="sidebar-panel">
+                <!-- User Core Profile Component Data Tracker Element -->
+                <div class="profile-card">
+                    <div class="avatar-container">
+                        <!-- Dynamic User Avatar Graphic Node Default Identity Frame -->
+                        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Maxx" id="profilePic" alt="Avatar Graphic Element">
+                        <div class="status-pulse"></div>
+                    </div>
+                    <div class="profile-name" id="clientName">CLIENT NODE</div>
+                    <div class="profile-email" id="clientEmail">node.verification@matrix.com</div>
+                    
+                    <!-- Dynamic Identity Verified Logs Array Display Elements Ledger Module -->
+                    <div class="stats-ledger">
+                        <div class="ledger-row">
+                            <span class="ledger-label"><i class="fa-solid fa-cube"></i> Inventory State:</span>
+                            <span class="ledger-val">ACTIVE STREAM</span>
+                        </div>
+                        <div class="ledger-row">
+                            <span class="ledger-label"><i class="fa-solid fa-cart-shopping"></i> IDs Purchased:</span>
+                            <!-- Dynamic real-time calculated verification variable vector target slot -->
+                            <span class="ledger-val highlight" id="purchasedCounter">0</span>
+                        </div>
+                        <div class="ledger-row">
+                            <span class="ledger-label"><i class="fa-solid fa-clock-rotate-left"></i> Tracker Pulse:</span>
+                            <span class="ledger-val" style="color: #00ff00;">STABLE SYNC</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Explicit Direct Multi-Channel Communication Matrix Node Link Component -->
+                <div class="contact-panel">
+                    <div class="panel-title"><i class="fa-solid fa-headset"></i> Support Channel Matrix</div>
+                    <div class="contact-buttons-stack">
+                        <!-- One-Click Action Hyperlinks for Instant Routing Gateway Integrations -->
+                        <a href="https://t.me/MAXSELLR" target="_blank" class="contact-action-btn tg-btn">
+                            <i class="fa-brands fa-telegram"></i> Open Telegram Gate
+                        </a>
+                        <a href="https://wa.me/919289129935" target="_blank" class="contact-action-btn wp-btn">
+                            <i class="fa-brands fa-whatsapp"></i> Instant WhatsApp Hub
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Side Node Workspace Catalog Content Core Display Window Module -->
+            <div class="catalog-grid" id="catalogDisplay"></div>
         </div>
     </div>
 
+    <!-- Purchase Action Vault Allocation System Gateway Interface Modal Window Block -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <h3 id="modalAssetTitle">Escrow Transaction Node Initiation</h3>
+            <p style="font-size: 13px; color: #a69093; margin-bottom: 22px;">Process your asset clearance token routing sequences via provided ledger elements.</p>
+            
+            <div class="modal-input-group">
+                <label>Ledger Reference Token UTR Number</label>
+                <input type="text" id="payUtr" placeholder="Paste structural reference sequence transaction ID token" required>
+            </div>
+            <div class="modal-input-group">
+                <label>WhatsApp Route Contact Target</label>
+                <input type="text" id="payWhatsapp" placeholder="Format structure sequence (+91XXXXXXXXXX)" required>
+            </div>
+            <div class="modal-input-group">
+                <label>Telegram Operational Handle Name ID</label>
+                <input type="text" id="payTelegram" placeholder="Alias handle sequence reference profile tag">
+            </div>
+            
+            <button class="buy-btn" id="confirmOrderBtn" style="width: 100%; justify-content: center; margin-top: 10px; padding: 15px;">
+                <i class="fa-solid fa-satellite-dish"></i> Deploy Order Packet Stream
+            </button>
+            <button class="buy-btn" style="background: transparent; border: 1px solid #ff3b30; color: #ff3b30; margin-top: 12px; width: 100%; justify-content: center;" onclick="closeSecureCheckout()">
+                <i class="fa-solid fa-ban"></i> Terminate Clearance Gate
+            </button>
+        </div>
+    </div>
+
+    <!-- Script Processing Nodes System Core Libraries -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script>
-        const name = localStorage.getItem("cust_name") || "GUEST PROTOCOL";
-        document.getElementById('clientHeader').innerText = `MAXX VAULT // ACC: ${name}`;
+        // Extraction array vectors validation logic parameter settings configuration node
+        const currentClientName = localStorage.getItem("cust_name") || "GUEST OPERATOR";
+        const currentClientEmail = localStorage.getItem("cust_email") || "unverified.node@matrix.net";
+        document.getElementById('clientName').innerText = currentClientName.toUpperCase();
+        document.getElementById('clientEmail').innerText = currentClientEmail;
+        
+        // Dynamically rotate avatar profiles using cryptographic text string sequences definitions
+        document.getElementById('profilePic').src = `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(currentClientName)}`;
 
+        // Background Vector Element Particle Canvas Render Loop Logic Block Animation Module
         const canvas = document.getElementById('bgCanvas'); const ctx = canvas.getContext('2d'); let points = [];
         function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; } window.addEventListener('resize', resize); resize();
-        window.addEventListener('mousemove', (e) => { for(let i=0; i<2; i++) points.push({ x: e.clientX, y: e.clientY, vx: (Math.random()-0.5)*2, vy: (Math.random()-0.5)*2, alpha: 1, size: Math.random()*2+1 }); });
-        function render() { ctx.clearRect(0,0,canvas.width,canvas.height); for(let i=points.length-1; i>=0; i--) { let p = points[i]; p.x += p.vx; p.y += p.vy; p.alpha-=0.02; if(p.alpha<=0){ points.splice(i,1); continue; } ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fillStyle=`rgba(255,183,197,${p.alpha})`; ctx.fill(); } requestAnimationFrame(render); } render();
+        window.addEventListener('mousemove', (e) => { for(let i=0; i<2; i++) points.push({ x: e.clientX, y: e.clientY, vx: (Math.random()-0.5)*1.8, vy: (Math.random()-0.5)*1.8, alpha: 1, size: Math.random()*2+1 }); });
+        function render() { ctx.clearRect(0,0,canvas.width,canvas.height); for(let i=points.length-1; i>=0; i--) { let p = points[i]; p.x += p.vx; p.y += p.vy; p.alpha-=0.015; if(p.alpha<=0){ points.splice(i,1); continue; } ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fillStyle=`rgba(255,183,197,${p.alpha * 0.35})`; ctx.fill(); } requestAnimationFrame(render); } render();
 
+        // Firebase Cloud Platform Database Architecture Configurations Node Integration Array
         const firebaseConfig = {
             apiKey: "AIzaSyDivXM_zritcz-CLROMgl4PyG0xwHZLdTk",
             authDomain: "maxx-ff-store.firebaseapp.com",
@@ -75,6 +212,8 @@
         firebase.initializeApp(firebaseConfig); const db = firebase.firestore();
 
         let targetAsset = null;
+
+        // Dynamic Database Channel Stream Fetching Structural Asset Display Array Loops
         db.collection("maxx_catalog").orderBy("timestamp", "desc").onSnapshot(snap => {
             const container = document.getElementById('catalogDisplay'); container.innerHTML = "";
             snap.forEach(doc => {
@@ -82,39 +221,61 @@
                 let mediaTag = item.mediaType === "video" ? `<video src="${item.mediaUrl}" autoplay loop muted></video>` : `<img src="${item.mediaUrl}">`;
                 container.innerHTML += `
                     <div class="catalog-card">
-                        <div class="media-container">${mediaTag}</div>
-                        <div class="item-title">${item.title}</div>
-                        <div class="details-list">
-                            Price Value: <strong style="color: #ffd700; font-size:16px;">₹${item.price}</strong><br>
-                            Rank Level Tier: <strong>${item.level}</strong> | Evo Status Maxed: <strong>${item.evoMax}</strong><br>
-                            Evos Pending: <strong>${item.evoLeft}</strong> | Elite Pass: <strong>${item.primeLevel}</strong><br>
-                            Attributes Array: <strong>${item.upgradeStatus}</strong>
+                        <div class="media-container">
+                            <span class="item-badge"><i class="fa-solid fa-bolt"></i> Premium Asset</span>
+                            ${mediaTag}
                         </div>
-                        <button class="buy-btn" onclick="openSecureCheckout('${doc.id}', '${item.title}', '${item.price}')">Initiate Secure Purchase</button>
+                        <div class="item-title">${item.title}</div>
+                        <div class="details-grid">
+                            <div class="detail-item">Level: <strong>Lvl ${item.level}</strong></div>
+                            <div class="detail-item">Evo Maxed: <strong>${item.evoMax}</strong></div>
+                            <div class="detail-item">Evo Left: <strong>${item.evoLeft}</strong></div>
+                            <div class="detail-item">Elite Pass: <strong>${item.primeLevel}</strong></div>
+                            <div class="detail-item" style="grid-column: span 2;">Attributes: <strong>${item.upgradeStatus}</strong></div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="price-tag">
+                                <span class="price-label">Clearance Value</span>
+                                <span class="price-val">₹${item.price}</span>
+                            </div>
+                            <button class="buy-btn" onclick="openSecureCheckout('${doc.id}', '${item.title}', '${item.price}')">
+                                <i class="fa-solid fa-lock-open"></i> Buy Now
+                            </button>
+                        </div>
                     </div>`;
             });
         });
 
+        // Dynamic Real-Time Client Total Account Purhcased Variable Vector Ledger Pipeline Tracker
+        db.collection("maxx_orders")
+          .where("customerEmail", "==", currentClientEmail)
+          .where("status", "==", "approved")
+          .onSnapshot(snap => {
+              document.getElementById('purchasedCounter').innerText = snap.size;
+          });
+
+        // Checkout Modal Gateway View Management Modules Logic Functions Intersect Block
         function openSecureCheckout(id, title, price) {
             targetAsset = { id, title, price };
-            document.getElementById('modalAssetTitle').innerText = `Secure Escrow: ${title} (₹${price})`;
-            document.getElementById('checkoutModal').style.display = "flex";
+            document.getElementById('modalAssetTitle').innerText = `Secure Escrow: ${title}`;
+            const modal = document.getElementById('checkoutModal'); modal.style.display = "flex";
         }
         function closeSecureCheckout() { document.getElementById('checkoutModal').style.display = "none"; }
 
+        // Pipeline Action Execution Processing System Streaming Event Engine Node Trigger Block
         document.getElementById('confirmOrderBtn').onclick = async () => {
             const utr = document.getElementById('payUtr').value;
             const wa = document.getElementById('payWhatsapp').value;
             const tg = document.getElementById('payTelegram').value;
-            if(!utr || !wa) { alert("Core verification matrix trails required."); return; }
+            if(!utr || !wa) { alert("Crucial infrastructure operational verification paths are blank."); return; }
 
             await db.collection("maxx_orders").add({
                 assetId: targetAsset.id, title: targetAsset.title, price: targetAsset.price,
                 utr, whatsapp: wa, telegram: tg, status: "pending",
-                customerName: name, customerEmail: localStorage.getItem("cust_email") || "Anonymous",
+                customerName: currentClientName, customerEmail: currentClientEmail,
                 timestamp: firebase.firestore.FieldValue.serverTimestamp()
             });
-            alert("Security Order Array Streamed! Awaiting pipeline clearance nodes.");
+            alert("Security matrix tracking reference successfully submitted to the pipelines clearance deck!");
             closeSecureCheckout();
         };
     </script>
