@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAXX VAULT - Secure Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: #050203; color: #f5e6e8; min-height: 100vh; padding: 30px 20px; position: relative; overflow-x: hidden; }
+        #bgCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; }
+        .wrapper { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; width: 100%; }
+        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 183, 197, 0.1); padding-bottom: 15px; margin-bottom: 30px; }
+        h1 { color: #ffb7c5; font-weight: 700; text-shadow: 0 0 15px rgba(255, 183, 197, 0.4); }
+        .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; width: 100%; }
+        .catalog-card { background: rgba(18, 10, 12, 0.85); border: 1px solid #332123; border-radius: 16px; padding: 20px; backdrop-filter: blur(10px); transition: 0.3s ease; }
+        .catalog-card:hover { transform: translateY(-5px); border-color: #ffb7c5; box-shadow: 0 10px 30px rgba(255,183,197,0.1); }
+        .media-container { width: 100%; height: 180px; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 15px; border: 1px solid #221214; }
+        .media-container img, .media-container video { width: 100%; height: 100%; object-fit: cover; }
+        .item-title { font-size: 18px; font-weight: bold; color: #fff; margin-bottom: 10px; }
+        .details-list { font-size: 13px; color: #a69093; margin-bottom: 15px; line-height: 1.6; }
+        .details-list strong { color: #ffb7c5; }
+        .buy-btn { width: 100%; padding: 12px; background: linear-gradient(135deg, #ffd700, #b8860b); border: none; color: #000; font-weight: bold; border-radius: 8px; cursor: pointer; text-transform: uppercase; transition: 0.3s; }
+        .buy-btn:hover { box-shadow: 0 0 15px #ffd700; }
+        
+        /* Premium Floating Modal */
+        .modal { display: none; position: fixed; top:0; left:0; width:100vw; height:100vh; background: rgba(5,2,3,0.9); z-index:99999; justify-content:center; align-items:center; backdrop-filter: blur(8px); }
+        .modal-content { background: #120a0c; border: 1px solid #ffb7c533; border-radius: 16px; padding: 30px; width: 90%; max-width: 460px; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
+        .modal-content input { width: 100%; padding: 12px; background: #050203; border: 1px solid #332123; color:#fff; border-radius: 8px; margin-bottom: 15px; outline: none; }
+        .modal-content input:focus { border-color: #ffb7c5; }
+    </style>
+</head>
+<body>
+    <canvas id="bgCanvas"></canvas>
+    <div class="wrapper">
+        <header>
+            <h1 id="clientHeader">MAXX VAULT</h1>
+            <span id="userTag" style="color: #ffb7c5; font-size: 14px; font-weight: bold;">SYNC STABLE</span>
+        </header>
+        <div class="catalog-grid" id="catalogDisplay"></div>
+    </div>
+
+    <!-- Purchase Vault Gateway Modal -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <h3 style="color: #ffb7c5; margin-bottom: 15px;" id="modalAssetTitle">Secure Asset Escrow</h3>
+            <p style="font-size: 13px; color: #a69093; margin-bottom: 20px;">Pay via secure UPI QR and fill the trace vectors routing info below:</p>
+            <input type="text" id="payUtr" placeholder="Enter Transaction UTR Ref Number" required>
+            <input type="text" id="payWhatsapp" placeholder="WhatsApp Contact Matrix Number" required>
+            <input type="text" id="payTelegram" placeholder="Telegram Alias Handle ID" required>
+            <button class="buy-btn" id="confirmOrderBtn">Deploy Payment Matrix Order</button>
+            <button class="buy-btn" style="background: transparent; border: 1px solid #ff3b30; color: #ff3b30; margin-top: 10px;" onclick="closeSecureCheckout()">Abort Gate</button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script>
+        const name = localStorage.getItem("cust_name") || "GUEST PROTOCOL";
+        document.getElementById('clientHeader').innerText = `MAXX VAULT // ACC: ${name}`;
+
+        const canvas = document.getElementById('bgCanvas'); const ctx = canvas.getContext('2d'); let points = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; } window.addEventListener('resize', resize); resize();
+        window.addEventListener('mousemove', (e) => { for(let i=0; i<2; i++) points.push({ x: e.clientX, y: e.clientY, vx: (Math.random()-0.5)*2, vy: (Math.random()-0.5)*2, alpha: 1, size: Math.random()*2+1 }); });
+        function render() { ctx.clearRect(0,0,canvas.width,canvas.height); for(let i=points.length-1; i>=0; i--) { let p = points[i]; p.x += p.vx; p.y += p.vy; p.alpha-=0.02; if(p.alpha<=0){ points.splice(i,1); continue; } ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fillStyle=`rgba(255,183,197,${p.alpha})`; ctx.fill(); } requestAnimationFrame(render); } render();
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDivXM_zritcz-CLROMgl4PyG0xwHZLdTk",
+            authDomain: "maxx-ff-store.firebaseapp.com",
+            databaseURL: "https://maxx-ff-store-default-rtdb.firebaseio.com",
+            projectId: "maxx-ff-store",
+            storageBucket: "maxx-ff-store.firebasestorage.app",
+            messagingSenderId: "650617925478",
+            appId: "1:650617925478:web:dd379e4ca23cbd292c62a7"
+        };
+        firebase.initializeApp(firebaseConfig); const db = firebase.firestore();
+
+        let targetAsset = null;
+        db.collection("maxx_catalog").orderBy("timestamp", "desc").onSnapshot(snap => {
+            const container = document.getElementById('catalogDisplay'); container.innerHTML = "";
+            snap.forEach(doc => {
+                const item = doc.data();
+                let mediaTag = item.mediaType === "video" ? `<video src="${item.mediaUrl}" autoplay loop muted></video>` : `<img src="${item.mediaUrl}">`;
+                container.innerHTML += `
+                    <div class="catalog-card">
+                        <div class="media-container">${mediaTag}</div>
+                        <div class="item-title">${item.title}</div>
+                        <div class="details-list">
+                            Price Value: <strong style="color: #ffd700; font-size:16px;">₹${item.price}</strong><br>
+                            Rank Level Tier: <strong>${item.level}</strong> | Evo Status Maxed: <strong>${item.evoMax}</strong><br>
+                            Evos Pending: <strong>${item.evoLeft}</strong> | Elite Pass: <strong>${item.primeLevel}</strong><br>
+                            Attributes Array: <strong>${item.upgradeStatus}</strong>
+                        </div>
+                        <button class="buy-btn" onclick="openSecureCheckout('${doc.id}', '${item.title}', '${item.price}')">Initiate Secure Purchase</button>
+                    </div>`;
+            });
+        });
+
+        function openSecureCheckout(id, title, price) {
+            targetAsset = { id, title, price };
+            document.getElementById('modalAssetTitle').innerText = `Secure Escrow: ${title} (₹${price})`;
+            document.getElementById('checkoutModal').style.display = "flex";
+        }
+        function closeSecureCheckout() { document.getElementById('checkoutModal').style.display = "none"; }
+
+        document.getElementById('confirmOrderBtn').onclick = async () => {
+            const utr = document.getElementById('payUtr').value;
+            const wa = document.getElementById('payWhatsapp').value;
+            const tg = document.getElementById('payTelegram').value;
+            if(!utr || !wa) { alert("Core verification matrix trails required."); return; }
+
+            await db.collection("maxx_orders").add({
+                assetId: targetAsset.id, title: targetAsset.title, price: targetAsset.price,
+                utr, whatsapp: wa, telegram: tg, status: "pending",
+                customerName: name, customerEmail: localStorage.getItem("cust_email") || "Anonymous",
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            alert("Security Order Array Streamed! Awaiting pipeline clearance nodes.");
+            closeSecureCheckout();
+        };
+    </script>
+</body>
+</html>
